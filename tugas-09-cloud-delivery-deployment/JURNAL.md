@@ -11,14 +11,14 @@
     - **Measured Service:** Pencatatan kuota panggilan API (*API hits*) dan penggunaan komputasi secara presisi mendukung efisiensi biaya saat lonjakan musiman sekaligus menjadi dasar audit keamanan akses antar-instansi.
 
 ## Diskusi service model per komponen
-| Komponen Sistem | Service Model | Lokasi Deployment | Alasan Teknis & Keamanan |
+| Komponen Sistem | Service Model | Lokasi Deployment | Alasan |
 | :--- | :--- | :--- | :--- |
 | **Core Database & Biometrik** (NIK, nama, alamat, sidik jari/wajah) | **IaaS** | Private Cloud (Negara) | Pemerintah memegang kendali penuh atas sistem operasi (*OS hardening*), enkripsi penyimpanan, dan keamanan jaringan. |
 | **Layanan API Verifikasi KYC & Portal Publik** (cek status NIK/DPT) | **PaaS** | Hybrid / Public Cloud | Mendukung *auto-scaling* otomatis saat trafik melonjak serta *rate limiting* API tanpa membebani tim dengan pemeliharaan OS. |
 | **Helpdesk & Monitoring Operasional** (dukungan operator daerah) | **SaaS** | Private / Gov-Cloud | Layanan siap pakai mempercepat operasional pendukung internal yang hanya memproses data agregat non-sensitif. |
 
 ## Kekurangan dan resiko
-| Service Model & Komponen | Kekurangan | Risiko |
+| Service Model & Komponen | Kekurangan | Resiko |
 | :--- | :--- | :--- |
 | **IaaS**<br>*(Core Database & Biometrik)* | Beban operasional tinggi karena tim IT pemerintah harus mengelola sendiri *patching* sistem operasi, konfigurasi *database*, *middleware*, hingga *backup*; membutuhkan SDM infrastruktur dengan keahlian teknis mendalam. | **Misconfiguration & Kerentanan OS:** Kesalahan pengaturan *firewall*, hak akses, atau keterlambatan *security patch* pada sistem operasi dapat membuka celah kebocoran langsung ke *master database* NIK dan biometrik. |
 | **PaaS**<br>*(API Gateway KYC & Portal Publik)* | Kontrol terhadap lapisan OS dan konfigurasi jaringan tingkat rendah terbatas; berpotensi menimbulkan *vendor lock-in* akibat ketergantungan pada *runtime*, pustaka, atau layanan terkelola (*managed services*) spesifik milik penyedia. | **Ketergantungan Keamanan Runtime & Lonjakan Biaya:** Celah keamanan pada *platform/runtime* bergantung pada kecepatan *update* penyedia; selain itu, fitur *auto-scaling* tanpa batasan kuota ketat berisiko memicu pembengkakan biaya saat terjadi serangan DDoS atau lonjakan akses. |
