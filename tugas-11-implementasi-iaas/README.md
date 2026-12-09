@@ -35,8 +35,34 @@ docker run --rm -it foodgo-custom-vm
 ## Analisis yang Wajib Ditulis di `README.md`
 
 1. Jelaskan mengapa skenario ini termasuk **IaaS** (bukan PaaS/SaaS) — kaitkan dengan siapa yang bertanggung jawab mengelola apa (OS, runtime, aplikasi) di model IaaS.
+- **Tanggung Jawab Penyedia Cloud:** Hanya mengelola infrastruktur fisik (*data center, server fisik, jaringan, penyimpanan dasar*) serta lapisan virtualisasi (*hypervisor*).
+
+- **Tanggung Jawab Pengguna (Perusahaan):** Memegang kendali penuh mulai dari tingkat **Sistem Operasi (OS)**—seperti memilih distribusi Ubuntu 22.04, memperbarui repositori (`apt-get update`), dan menginstal paket sistem (`cron`, `rsync`, `curl`)—hingga mengelola *runtime* (Bash shell), konfigurasi daemon layanan latar belakang, serta menulis dan menjalankan skrip aplikasi/otomasi (`provision.sh`) sendiri.
+
+- **Perbedaan dengan PaaS/SaaS:**
+  - **PaaS (Platform as a Service):** Pengguna hanya mengunggah kode aplikasi tanpa perlu mengurus instalasi OS atau daemon penjadwalan seperti `cron`.
+  - **SaaS (Software as a Service):** Pengguna hanya memakai aplikasi yang sudah jadi tanpa akses ke infrastruktur maupun sistem operasi di belakangnya.
+
 2. Jelaskan **perbedaan Docker container vs VM sungguhan** (isolasi kernel, overhead, use case mana yang lebih cocok untuk container vs VM) — dan kapan simulasi Docker ini **tidak cukup** merepresentasikan IaaS asli (mis. jika perusahaan butuh kernel Linux custom atau OS berbeda dari host).
+- **Isolasi Kernel & Arsitektur:** Virtual Machine (VM) menjalankan *Guest OS* lengkap beserta kernelnya sendiri yang terisolasi penuh dari host melalui *hypervisor*. Sebaliknya, Docker container tidak memiliki kernel sendiri, melainkan berbagi (*share*) kernel langsung dengan sistem operasi host.
+
+- **Overhead & Performa:** VM memiliki *overhead* sumber daya (RAM, CPU, penyimpanan) yang besar karena harus memvirtualisasi perangkat keras dan memuat seluruh OS saat *booting*. Docker container jauh lebih ringan, menggunakan memori lebih hemat, dan dapat menyala dalam hitungan detik.
+
+- **Kesesuaian Use Case:**
+  - **Container:** Lebih cocok untuk arsitektur *microservices*, CI/CD, lingkungan pengembangan yang konsisten, serta aplikasi yang membutuhkan skalabilitas cepat dengan *overhead* minimal.
+  - **VM:** Lebih cocok untuk menjalankan aplikasi *monolithic* lama (*legacy*), kebutuhan isolasi keamanan tingkat tinggi (*multi-tenant* yang ketat), atau sistem yang menuntut kontrol penuh atas keseluruhan sistem operasi.
+
+- **Kapan Simulasi Docker Tidak Cukup Merepresentasikan IaaS Asli:** Simulasi menggunakan Docker ini tidak memadai apabila perusahaan membutuhkan sistem operasi yang berbeda kernel dengan mesin host (misalnya menjalankan VM Windows di atas host Linux), membutuhkan kompilasi atau modifikasi modul kernel Linux kustom (*custom kernel tuning*), atau membutuhkan isolasi penuh di tingkat perangkat keras agar gangguan/celah keamanan pada satu *instance* tidak memengaruhi host.
+
 3. Estimasi kasar: jika ini benar-benar di-deploy ke VM cloud (mis. AWS EC2 t2.micro Free Tier), instance seperti apa yang dibutuhkan dan berapa biayanya jika keluar dari batas free tier?
+ - **Spesifikasi Instance yang Dibutuhkan:** Karena beban kerja hanya menjalankan skrip otomasi ringan di latar belakang (seperti `cron`, `rsync`, atau `health check` berkala), spesifikasi komputasi yang dibutuhkan sangat kecil. Instance kelas pemula seperti AWS EC2 `t2.micro` (1vCPU, 1GB RAM) atau `t3.micro` (2 vCPU, 1GB RAM) sudah sangat mencukupi.
+
+   - **Estimasi Biaya Jika Keluar dari Batas Free Tier:**
+     Apabila kuota AWS Free Tier (750 jam/bulan selama 12 bulan pertama) habis atau terlampaui, perkiraan biaya *On-Demand* (mengacu pada tarif standar region Asia Pasifik/Singapura) adalah sebagai berikut:
+     - **Biaya Compute (EC2 `t2.micro` / `t3.micro`):** Berkisar antara $0.0116 – $0.0132 per jam. Jika server menyala penuh selama 24 jam/hari (730 jam/bulan), biayanya sekitar $8.50 – $9.60 per bulan.
+     - **Biaya Penyimpanan (Amazon EBS `gp3`):** Untuk volume penyimpanan standar sebesar 20 GB (tarif sekitar $0.08 – $0.096 per GB/bulan), biayanya berkisar $1.60 – $1.92 per bulan.
+     - **Total Estimasi Kasar:** Sekitar $10 – $12 USD per bulan (atau setara Rp160.000 – Rp195.000 per bulan, di luar biaya data transfer keluar yang besar).
+
 
 ## Struktur Submission
 
