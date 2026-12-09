@@ -1,7 +1,7 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario dipilih & alasan: ...
+- Skenario dipilih & alasan: Backup Otomatis Terjadwal menggunakan daemon cron dan utilitas rsync (atau tar). Skenario ini dipilih karena mencerminkan kebutuhan operasional fundamental di server perusahaan untuk mencegah kehilangan data penting secara otomatis tanpa intervensi manual. Selain itu, skenario ini sangat merepresentasikan model IaaS—di mana administrator mengonfigurasi penjadwalan dan utilitas langsung pada lapisan sistem operasi—serta memudahkan proses verifikasi dan pembuktian secara objektif melalui kemunculan direktori/arsip backup baru sesuai jadwal yang ditentukan.
 
 ## Kendala saat build/run
 - ...
