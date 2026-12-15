@@ -1,7 +1,7 @@
 # Jurnal Proses — Tugas 12
 
 ## Platform PaaS dipilih
-- Nama platform & alasan: Python Anywhere, karena free tier dan perlu daftar kartu
+- Nama platform & alasan: Python Anywhere, karena free tier dan tidak perlu daftar kartu. Untuk Render masih harus mendaftar kartu
 
 ## Kendala saat deploy
 - Error build/start yang ditemui dan cara mengatasinya: error saat membuka pythonanywhere.com/health , error 404. berkas app.py di server PythonAnywhere tertimpa oleh template bawaan (Hello from Flask!) yang hanya memiliki rute /, serta berkas konfigurasi WSGI (/var/www/rehannnnnya3_pythonanywhere_com_wsgi.py) belum memuat rute
