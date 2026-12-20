@@ -63,3 +63,56 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 - Karena hasil akhirnya adalah link publik yang bisa dicek langsung, dosen/asisten akan mengakses aplikasi kalian **secara langsung saat penilaian** — pastikan tetap aktif (tidak di-sleep karena tidak dipakai lama, atau kalian tahu cara membangunkannya) sampai jadwal penilaian selesai.
 - `JURNAL.md` wajib mencatat langkah konfigurasi apa saja yang dilakukan di dashboard platform (bukan cuma "klik deploy") beserta screenshot tiap langkah penting di `bukti/`.
+
+# Hasil Pengerjaan Kelompok
+
+## 1. Link Aplikasi Aktif & Screenshot
+
+- **Platform:** PythonAnywhere (free tier "Beginner", tanpa kartu kredit)
+- **Aplikasi utama:** https://rehannnnnya3.pythonanywhere.com
+- **Health check:** https://rehannnnnya3.pythonanywhere.com/health
+
+Screenshot endpoint `/health` diakses dari browser (respons JSON `status: ok`):
+
+![Endpoint /health](bukti/WhatsApp%20Image%202026-12-16%20at%2000.46.35.jpeg)
+
+<!-- TODO: ambil ulang screenshot halaman utama (/) setelah Reload, harus tampil "Kelompok 1 - FoodGo" + waktu server, bukan "Hello from Flask!" -->
+<!-- TODO: tambahkan screenshot dashboard PythonAnywhere (tab Web, konfigurasi WSGI, error log) ke folder bukti/ -->
+
+## 2. Tanggung Jawab Kelompok vs Tanggung Jawab Platform
+
+Tabel di bawah membandingkan apa yang kami kerjakan saat memakai PaaS (PythonAnywhere) dengan jika aplikasi yang sama dideploy manual di VM IaaS seperti pada Tugas 11.
+
+| Aspek | Tanggung jawab kelompok (PaaS) | Tanggung jawab platform (PaaS) | Jika di IaaS (Tugas 11) |
+|---|---|---|---|
+| Kode aplikasi (`app.py`, rute `/` dan `/health`) | Kami tulis dan perbaiki sendiri | - | Kami sendiri |
+| Dependensi Python (`requirements.txt`) | Kami tentukan daftar paketnya | Menyediakan lingkungan Python dan pip | Kami instal sendiri (venv, pip, versi Python) |
+| Konfigurasi aplikasi ke server | Kami arahkan file WSGI ke folder proyek dan menekan **Reload** | Menyediakan mekanisme WSGI di tab Web | Kami pasang dan atur Gunicorn/uWSGI + Nginx/Apache |
+| Web server | - | Disediakan dan dijalankan platform | Kami instal, konfigurasi, dan jaga tetap hidup |
+| Sistem operasi dan *patching* keamanan | - | Dikelola platform | Kami update OS dan patch sendiri |
+| Port dan *routing* | Tidak perlu memilih port publik | Platform memetakan domain ke aplikasi | Kami atur port, *reverse proxy*, dan *security group*/firewall |
+| TLS/HTTPS | - | Sertifikat HTTPS disediakan otomatis di domain `*.pythonanywhere.com` | Kami urus sertifikat (mis. Let's Encrypt), pembaruan, dan konfigurasi |
+| Hardware, jaringan, virtualisasi | - | Dikelola platform/penyedia | Hardware dan virtualisasi dikelola penyedia IaaS, jaringan dan firewall VM tetap kami atur |
+| Log dan monitoring dasar | Kami baca log error untuk *debugging* | Platform menyediakan akses log di dashboard | Kami siapkan sendiri (file log, tools monitoring) |
+| Keamanan di level aplikasi (validasi input, data sensitif, akun) | Tetap tanggung jawab kami | - | Tetap tanggung jawab kami |
+
+**Kaitan dengan *Shared Responsibility*:** pada PaaS, batas tanggung jawab bergeser ke atas. Platform memegang infrastruktur, OS, dan runtime/web server, sedangkan kami hanya memegang lapisan **aplikasi dan konfigurasinya**. Pada IaaS, garis itu turun: yang dipegang penyedia hanya infrastruktur dasar, sementara OS ke atas menjadi urusan kami. Namun PaaS tidak membuat kami lepas tanggung jawab sepenuhnya. Pengalaman kami saat deploy (lihat `JURNAL.md`) menunjukkan hal itu: `/health` sempat error 404 karena file `app.py` di server tertimpa template bawaan dan konfigurasi WSGI belum menunjuk ke folder proyek yang benar. Platform sudah menjalankan server-nya, tetapi **menghubungkan kode kami ke server tetap tugas kami**.
+
+## 3. Jika Aplikasi Butuh Library OS Khusus
+
+**Apa yang terjadi di PaaS.** PaaS menyediakan lingkungan yang sudah jadi dan seragam bagi semua pengguna. Kami tidak punya akses *root* ke OS dan umumnya tidak bisa menginstal paket sistem sendiri (misalnya lewat `apt install`), memasang driver, atau mengubah kernel. Jika aplikasi bergantung pada library atau driver yang tidak ada di lingkungan itu, hasilnya biasanya build/start gagal atau muncul `ImportError`/error library saat aplikasi berjalan, dan kami tidak punya jalan keluar selain memilih paket yang didukung platform atau mengganti pendekatan.
+
+**Contoh pada konteks FoodGo:**
+- Mencetak struk ke printer *thermal* kasir yang butuh driver khusus di OS.
+- Fitur rekomendasi makanan berbasis *machine learning* yang butuh GPU, driver, dan CUDA.
+- Membuat PDF/laporan memakai tool sistem tertentu (mis. `wkhtmltopdf`) atau versi `ffmpeg` tertentu untuk memproses media.
+- Layanan yang butuh port non-HTTP, proses latar belakang permanen, atau software pendukung (mis. Redis) yang berjalan langsung di server.
+
+**Kapan IaaS atau kontainer custom lebih tepat daripada PaaS:**
+1. Aplikasi butuh **akses root**, driver, atau modul kernel tertentu.
+2. Perlu **instal software sistem dengan versi spesifik** yang tidak disediakan platform.
+3. Perlu **kontrol penuh atas jaringan**, port, dan *firewall* (misalnya protokol selain HTTP).
+4. Ada kebutuhan **kepatuhan/keamanan khusus** yang menuntut konfigurasi OS sendiri.
+5. Beban stabil dan besar sehingga mengelola server sendiri bisa lebih hemat dibanding harga PaaS.
+
+Jika masih ingin keuntungan PaaS tetapi butuh library OS khusus, opsi tengahnya adalah **kontainer custom** (Docker). Dengan kontainer, kami membungkus OS-level dependency sendiri di dalam image dan menjalankannya di platform yang mendukung kontainer, atau di VM IaaS. Sebaliknya, untuk aplikasi web/API standar seperti `app.py` kami (Flask dengan rute sederhana), PaaS sudah paling tepat karena kami cukup fokus pada kode.
