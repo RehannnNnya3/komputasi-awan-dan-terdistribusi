@@ -1,12 +1,12 @@
 # Laporan Audit Twelve-Factor App — `bad_app.py`
 
-**Kelompok:** [nama kelompok]
+**Kelompok:** -
 
 ## Factor I — Codebase
 
-**Temuan:** [apakah ada masalah terkait satu codebase/version control di sini atau di alur kerja kelompok kalian sendiri?]
+**Temuan:** Konfigurasi khusus untuk setiap lingkungan, seperti kredensial database, API key, dan direktori lokal pengguna, masih tercampur langsung dalam codebase. Di sisi lain, proses kerja tim yang tidak konsisten menggunakan mekanisme clone atau pull dari repositori Git pusat, misalnya dengan menyalin file secara manual, dapat menyebabkan perbedaan versi kode antaranggota tim maupun antara lingkungan pengembangan dan deployment.
 
-**Perbaikan:** [...]
+**Perbaikan:** Menggunakan satu repositori Git sebagai sumber utama (single source of truth) untuk seluruh lingkungan deployment, baik lokal, staging, maupun produksi. Selain itu, seluruh konfigurasi dan kredensial yang bersifat spesifik terhadap lingkungan dipisahkan ke dalam environment variable, sehingga satu codebase dapat digunakan di berbagai lingkungan tanpa perlu menggandakan atau mengubah kode sumbernya.
 
 ## Factor II — Dependencies
 
