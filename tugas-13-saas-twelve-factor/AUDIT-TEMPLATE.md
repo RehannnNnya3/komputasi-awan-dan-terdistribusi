@@ -10,9 +10,14 @@
 
 ## Factor II — Dependencies
 
-**Temuan:** [dependency apa yang dipakai tapi tidak dideklarasikan/dikunci versinya?]
+**Temuan:** bad_app.py memakai library eksternal requests untuk mengirim notifikasi HTTP, tetapi proyek ini tidak mempunyai berkas deklarasi dependency (seperti requirements.txt) ataupun penguncian versi. Aplikasi mengasumsikan bahwa requests telah tersedia di lingkungan sistem, sehingga saat kode dijalankan di server atau komputer lain yang belum memilikinya (atau mempunyai versi berbeda), aplikasi berpotensi mengalami ModuleNotFoundError atau bug karena ketidakcocokan versi.
 
-**Perbaikan:** [tunjukkan isi `requirements.txt` yang kalian buat, dengan versi terkunci]
+**Perbaikan:** 
+- certifi==2026.11.20
+- charset-normalizer==3.5.3
+- idna==3.22
+- requests==2.34.2
+- urllib3==2.8.1
 
 ## Factor III — Config
 
