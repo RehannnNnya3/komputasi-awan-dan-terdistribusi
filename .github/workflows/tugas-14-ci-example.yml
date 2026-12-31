@@ -5,7 +5,89 @@ on:
   push:
     branches: [main]
     paths:
+      - "tugas-14-keamanan-cloud/**"name: CI Example - Penggunaan GitHub Secrets
+
+on:
+  workflow_dispatch:   # bisa dijalankan manual dari tab Actions
+  push:
+    branches: [main, Tugas-14]
+    paths:
       - "tugas-14-keamanan-cloud/**"
+
+jobs:
+  demo-secret-usage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # TODO 1 (selesai bila secret sudah dibuat di repo):
+      # Pastikan secret bernama DUMMY_API_KEY sudah ditambahkan di
+      # Settings -> Secrets and variables -> Actions.
+      - name: Validasi keberadaan secret
+        env:
+          DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
+        run: |
+          if [ -z "$DUMMY_API_KEY" ]; then
+            echo "::error::Secret DUMMY_API_KEY belum dibuat di Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "Secret DUMMY_API_KEY tersedia dan siap digunakan."
+
+      - name: Pakai secret sebagai environment variable
+        env:
+          DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
+        run: |
+          # Tampilkan metadata aman tanpa mencetak nilai asli
+          echo "Panjang API key yang dipakai: ${#DUMMY_API_KEY} karakter"
+          KEY_HASH=$(printf '%s' "$DUMMY_API_KEY" | sha256sum | awk '{print $1}')
+          echo "Fingerprint SHA-256 secret: $KEY_HASH"
+
+          # Simulasi API server lokal (agar secret tidak dikirim ke internet publik)
+          cat << 'EOF' > /tmp/mock_api.py
+          import json
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+
+          class MockHandler(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  auth = self.headers.get("Authorization", "")
+                  valid = auth.startswith("Bearer ") and len(auth) > 7
+                  status = 200 if valid else 401
+                  body = json.dumps({
+                      "authenticated": valid,
+                      "authorization_header": auth,
+                  })
+                  self.send_response(status)
+                  self.send_header("Content-Type", "application/json")
+                  self.end_headers()
+                  self.wfile.write(body.encode())
+
+              def log_message(self, format, *args):
+                  pass
+
+          HTTPServer(("127.0.0.1", 8080), MockHandler).serve_forever()
+          EOF
+
+          python3 /tmp/mock_api.py >/dev/null 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true; rm -f /tmp/mock_api.py /tmp/response.json' EXIT
+
+          for i in $(seq 1 10); do
+            curl -s -o /dev/null http://127.0.0.1:8080/ && break
+            sleep 0.5
+          done
+
+          # Gunakan secret lewat header Authorization (tanpa echo $DUMMY_API_KEY)
+          HTTP_STATUS=$(curl -sS -o /tmp/response.json -w "%{http_code}" \
+            -H "Authorization: Bearer $DUMMY_API_KEY" \
+            http://127.0.0.1:8080/api/verify)
+
+          echo "HTTP Status simulasi API: $HTTP_STATUS"
+          # Bukti auto-masking GitHub dari respons server yang mengembalikan header Authorization
+          echo "Respons API (nilai secret otomatis di-mask oleh GitHub):"
+          cat /tmp/response.json
+          echo ""
+
+          test "$HTTP_STATUS" -eq 200
 
 jobs:
   demo-secret-usage:
